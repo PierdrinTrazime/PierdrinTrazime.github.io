@@ -1,49 +1,347 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portafolio | Ingeniería en Informática</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 40px 20px; line-height: 1.6; }
-        .container { max-width: 800px; margin: auto; }
-        header { border-bottom: 1px solid #334155; padding-bottom: 20px; margin-bottom: 30px; }
-        h1 { color: #38bdf8; margin: 0; }
-        .tag { background: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-size: 0.85em; display: inline-block; margin-right: 5px; }
-        .card { background: #1e293b; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #334155; }
-        a { color: #38bdf8; text-decoration: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRAZA PERFUMES - Tienda</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+    body{background:#f4f6f8;color:#1a1a1a}
+    .layout{display:flex;min-height:100vh}
+    aside{width:270px;background:#fff;border-right:1px solid #e5e7eb;padding:16px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+    .logo{font-weight:900;font-size:22px;letter-spacing:2px;padding:6px 6px 14px}
+    .logo span{font-size:11px;display:block;color:#888;letter-spacing:1px;font-weight:400}
+    nav button{display:flex;width:100%;text-align:left;border:0;background:transparent;padding:11px 10px;border-radius:10px;cursor:pointer;font-size:14px;gap:10px;align-items:center;justify-content:space-between}
+    nav button:hover{background:#f1f5f9}
+    nav button.active{background:#111;color:#fff}
+    .sub{margin:4px 0 10px 14px;display:none}.sub.show{display:block}
+    .sub button{font-size:13px;padding:8px 10px;color:#444;justify-content:flex-start}
+    .sub button.active{background:#111;color:#fff}
+    .cfg-group{font-size:12px;color:#888;padding:10px 10px 4px;font-weight:700}
+    .main-wrap{flex:1;display:flex;flex-direction:column;min-width:0}
+    .topbar{background:#111;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+    .topbar button{background:#fff;color:#111;border:0;padding:9px 16px;border-radius:30px;font-weight:800;cursor:pointer}
+    main{padding:22px;max-width:1150px;width:100%;margin:0 auto}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+    h1{font-size:24px}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input,select,textarea{padding:11px 12px;border:1px solid #ddd;border-radius:10px;width:100%;font-size:14px;background:#fff}
+    label{font-size:13px;font-weight:600;margin-bottom:5px;display:block;color:#333}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+    .btn{background:#111;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn-blue{background:#2563eb;color:#fff;border:0;padding:11px 18px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn2{background:#fff;border:1px solid #ddd;padding:10px 14px;border-radius:10px;cursor:pointer}
+    .btn-green{background:#25D366;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700}
+    .empty{text-align:center;padding:38px 10px;color:#777}.empty b{color:#111;font-size:16px}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{text-align:left;padding:10px;border-bottom:1px solid #eee;color:#666;font-size:12px}
+    td{padding:12px 10px;border-bottom:1px solid #f1f1f1;vertical-align:middle}
+    .badge{background:#e8f5ee;color:#0a7a3a;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
+    .switch{width:44px;height:24px;background:#ddd;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
+    .switch:after{content:"";width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:.2s}
+    .switch.on{background:#2563eb}.switch.on:after{left:22px}
+    .flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
+    .modal.open{display:flex}
+    .modal-box{background:#fff;width:100%;max-width:560px;border-radius:16px;padding:18px;max-height:92vh;overflow:auto}
+    .drop{border:2px dashed #ddd;border-radius:14px;padding:28px;text-align:center;color:#777;cursor:pointer;background:#fafafa}
+    .pill-blue{border:1px solid #ddd;padding:6px 12px;border-radius:8px;cursor:pointer;background:#fff;font-size:13px}
+    .pill-blue.active{background:#2563eb;color:#fff;border-color:#2563eb}
+    .pill{border:1px solid #ddd;padding:8px 14px;border-radius:30px;cursor:pointer;background:#fff;font-weight:600}
+    .pill.active{background:#111;color:#fff}
+    .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .toolbar button{background:#f1f1f1;border:1px solid #ddd;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+    .prod-thumb{width:52px;height:52px;border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+    .prod-thumb img{width:100%;height:100%;object-fit:cover}
+    .icon-btn{background:#fff;border:1px solid #eee;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px}
+    .store-wrap{background:#f5f1e8;min-height:100vh}
+    .store-header{background:#2b2f3a;color:#fff;padding:14px 20px 0;position:sticky;top:0;z-index:30}
+    .header-top{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:18px;padding-bottom:12px}
+    .store-logo{font-weight:900;font-size:24px;letter-spacing:2px;line-height:1;cursor:pointer;user-select:none;color:#c9a24b;white-space:nowrap}
+    .store-logo span{display:block;font-size:11px;letter-spacing:4px;color:#fff;font-weight:700}
+    .search-box{flex:1;display:flex;background:#fdf6e3;border-radius:30px;overflow:hidden;border:1px solid #e8ddc0}
+    .search-box input{border:0;background:transparent;outline:none}
+    .search-box button{width:46px;border:0;background:transparent;cursor:pointer;font-size:18px}
+    .header-icons{display:flex;gap:16px;font-size:12px;text-align:center;white-space:nowrap}
+    .header-icons div{cursor:pointer}
+    .header-icons b{display:block;font-size:18px}
+    .store-nav{max-width:1200px;margin:0 auto;display:flex;gap:22px;justify-content:center;padding:10px 0 12px;font-size:13px;font-weight:600}
+    .store-nav span{cursor:pointer}.store-nav span:hover{color:#c9a24b}
+    .hero{max-width:1200px;margin:0 auto;padding:0 0 18px}
+    .hero-banner{background:linear-gradient(180deg,#fef9e7 0%,#e8e0c8 45%,#a8b8d0 100%);min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+    .hero-banner h1{font-size:32px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+    .hero-banner p{color:#fff;font-size:12px;letter-spacing:1px;margin-top:10px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+    .btn-ver{background:#e8c97a;color:#333;border:0;padding:12px 26px;border-radius:30px;font-weight:800;cursor:pointer;margin-top:18px}
+    .shop-section{max-width:1200px;margin:0 auto;padding:18px 20px 0;text-align:center}
+    .shop-section h2{font-size:22px}
+    .shop-section p{color:#888;font-size:13px;margin-top:6px}
+    .prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px;text-align:left}
+    .pcard{border:1px solid #eee;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer}
+    .pcard-img{height:200px;background:#f6f1e7;display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden;position:relative}
+    .pcard-img img{width:100%;height:100%;object-fit:cover}
+    .pcard-body{padding:13px}
+    .price{font-weight:900;font-size:17px;margin:6px 0}
+    .old{color:#999;text-decoration:line-through;font-size:12px;font-weight:400}
+    .tag{position:absolute;top:10px;left:10px;background:#c9a24b;color:#111;font-size:11px;font-weight:900;padding:5px 9px;border-radius:20px}
+    .tag-red{background:#ff3b30;color:#fff}
+    .newsletter{background:#1a1e2e;color:#fff;text-align:center;padding:36px 20px}
+    .newsletter h2{font-size:28px}
+    .newsletter p{font-size:13px;color:#ccc;margin:8px 0 16px}
+    .news-form{max-width:440px;margin:0 auto;display:flex;background:#fdf6e3;border-radius:30px;overflow:hidden}
+    .news-form input{border:0;background:transparent;outline:none}
+    .news-form button{width:48px;border:0;background:transparent;cursor:pointer;font-size:18px}
+    .footer-benefits{max-width:1200px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;background:#f5f1e8}
+    .benefit{display:flex;gap:10px;align-items:flex-start}
+    .benefit .ico{width:42px;height:42px;border:1px solid #999;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .benefit b{font-size:13px}.benefit p{font-size:12px;color:#666;margin-top:3px;line-height:1.4}
+    .footer-main{max-width:1200px;margin:0 auto;padding:10px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:30px;background:#f5f1e8}
+    .footer-main h3{font-size:16px;margin-bottom:12px}
+    .footer-main a{display:block;color:#444;font-size:13px;text-decoration:none;margin-bottom:8px;cursor:pointer}
+    .footer-contact p{font-size:13px;color:#444;margin-bottom:9px}
+    .footer-bottom{text-align:center;font-size:11px;color:#999;padding:12px;background:#f5f1e8}
+    .wsp-float{position:fixed;right:16px;bottom:16px;background:#25D366;color:#fff;padding:12px 18px;border-radius:30px;font-weight:800;text-decoration:none;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    .cart-float{position:fixed;right:16px;bottom:72px;background:#111;color:#fff;padding:12px 18px;border-radius:30px;font-weight:700;cursor:pointer;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25D366;margin-right:6px}
+    @media(max-width:800px){aside{display:none}.grid2,.grid4,.prod-grid,.footer-benefits{grid-template-columns:1fr 1fr}.header-icons{display:none}.store-nav{overflow:auto;justify-content:flex-start}.hero-banner h1{font-size:24px}.footer-main{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Hola, soy Pierdrin Trazime 👋</h1>
-            <p>Estudiante de <strong>Ingeniería en Informática</strong> | Apasionado por el desarrollo de software y la tecnología.</p>
-        </header>
 
-        <section>
-            <h2>🛠️ Tecnologías</h2>
-            <p>
-                <span class="tag">Python</span>
-                <span class="tag">HTML / CSS</span>
-                <span class="tag">JavaScript</span>
-                <span class="tag">SQL</span>
-                <span class="tag">Git & GitHub</span>
-            </p>
-        </section>
+<div id="view-admin" style="display:none">
+  <div class="layout">
+    <aside><div class="logo">TRAZ<span>PANEL DE ADMINISTRACIÓN</span></div><nav>
+      <button data-page="ventas"><span>🛒 Ventas</span><span>›</span></button><div class="sub"><button data-page="ventas">Lista de ventas</button><button data-page="carritos">Carritos abandonados</button></div>
+      <button data-page="productos" class="active"><span>📦 Productos</span><span>›</span></button><div class="sub show"><button data-page="productos" class="active">Lista de productos</button><button data-page="inventario">Inventario</button><button data-page="categorias">Categorías</button></div>
+      <button data-page="clientes"><span>👥 Clientes</span><span>›</span></button><button data-page="marketing"><span>📣 Marketing</span><span>›</span></button>
+      <div style="font-size:11px;color:#999;padding:16px 10px 6px">Canales de venta</div>
+      <button onclick="showStore()" style="background:#f8f8f8;border:1px solid #eee"><span>🛍️ Tienda en línea</span><span>↗</span></button>
+      <button data-page="config" style="margin-top:10px"><span>⚙️ Configuración</span><span>›</span></button>
+      <div class="sub"><div class="cfg-group">Pagos y envíos</div><button data-page="config-pagos">Métodos de pago</button><button data-page="config-envios">Medios de envío</button><button data-page="config-centros">Centros de distribución</button><div class="cfg-group">Comunicación</div><button data-page="config-contacto">Información de contacto</button><button data-page="config-whatsapp">Botón de WhatsApp</button><button data-page="config-emails">E-mails automáticos</button><div class="cfg-group">Checkout</div><button data-page="config-checkout">Opciones del checkout</button><button data-page="config-mensaje">Mensaje para clientes</button><div class="cfg-group">Otros</div><button data-page="config-usuarios">Usuarios y perfiles</button><button data-page="config-dominios">Dominios</button><button data-page="config-codigos">Códigos externos</button><button data-page="config-idiomas">Idiomas y monedas</button><button data-page="config-301">Redireccionamientos 301</button><button data-page="config-campos">Campos personalizados</button></div>
+    </nav><div style="margin-top:14px;padding:10px;background:#e8f5ee;border-radius:10px;font-size:12px"><span class="status-dot"></span><span id="sync-status">Conectando...</span></div></aside>
+    <div class="main-wrap"><div class="topbar"><div><b>TRAZ Admin</b> - <span id="sync-status2" style="font-size:12px;color:#25D366">● En vivo</span></div><button onclick="showStore()">🛍️ Ver Tienda ↗</button></div>
+      <main>
+        <section id="page-ventas" style="display:none"><div class="top"><h1>Lista de ventas</h1><button class="btn" onclick="showStore()">🛍️ Ver Tienda</button></div><div class="card"><table><thead><tr><th>N°</th><th>CLIENTE</th><th>FECHA</th><th>TOTAL</th><th>ESTADO</th></tr></thead><tbody id="tbody-ventas"></tbody></table><div id="empty-ventas" class="empty"><b>Sin ventas</b></div></div></section>
+        <section id="page-carritos" style="display:none"><div class="top"><h1>Carritos abandonados</h1></div><div class="card empty"><b>Sin carritos</b></div></section>
+        <section id="page-productos"><div class="top"><div><h1 style="font-size:22px">Lista de productos</h1><p style="color:#666;font-size:13px"><span id="count-prod">0</span> productos - Sincronizado para todos</p></div><div class="row"><button class="btn2">Exportar e importar ▾</button><button class="btn-blue" onclick="go('nuevo-producto')">+ Agregar producto ▾</button></div></div><div class="card row" style="padding:12px 16px"><button class="btn2">Filtrar ⚲</button><input id="buscar-prod" placeholder="🔍 Buscar producto..." style="flex:1" oninput="render()"><select id="orden-prod" style="width:160px" onchange="render()"><option value="nuevo">Más nuevo</option><option value="precio-mayor">Precio mayor</option><option value="precio-menor">Precio menor</option></select></div><div class="card"><table><thead><tr><th><input type="checkbox"></th><th>PRODUCTO</th><th>VARIANTES</th><th>PRECIO</th><th>ACCIONES</th></tr></thead><tbody id="tbody-productos"></tbody></table><div id="empty-productos" class="empty"><div style="font-size:50px">📦</div><br><b>Sin productos</b><br><br><button class="btn-blue" onclick="go('nuevo-producto')">+ Agregar producto</button></div></div></section>
+        <section id="page-nuevo-producto" style="display:none"><div class="top"><h1>Nuevo producto</h1><div class="row"><button class="btn2" onclick="go('productos')">Cancelar</button><button class="btn-blue" onclick="guardarProductoCompleto()">Guardar producto</button></div></div><div class="card"><h3>Nombre y descripción</h3><br><label>Nombre *</label><input id="np-nombre" placeholder="Ej.: Perfume Árabe Lattafa"><br><label>Descripción</label><div class="toolbar"><button type="button" onclick="fmt('bold')">B</button><button type="button" onclick="fmt('italic')">I</button></div><textarea id="np-desc" rows="4"></textarea></div><div class="card"><h3>Fotos y video</h3><br><div class="drop" onclick="document.getElementById('np-foto').click()">📷 Arrastra y suelta<br><span style="font-size:13px">o haz clic para subir fotos - Se comprime para que cargue rápido</span><input type="file" id="np-foto" accept="image/*" style="display:none" onchange="previewFoto(event)"></div><div id="preview-foto" style="margin-top:12px"></div><label style="margin-top:12px">O pega link de foto</label><input id="np-foto-url" placeholder="https://..."></div><div class="card"><h3>Precio</h3><div class="grid2" style="margin-top:12px"><div><label>Precio de venta *</label><input id="np-precio" type="number" placeholder="0"></div><div><label>Precio promocional</label><input id="np-promo" type="number" placeholder="0"></div></div><div class="flex-between" style="margin-top:14px"><div><b>Mostrar en la tienda</b></div><div class="switch on" id="np-visible" onclick="this.classList.toggle('on')"></div></div><div style="display:flex;gap:16px;margin-top:12px"><label><input type="radio" name="np-tipo" value="Físico" checked> Físico</label><label><input type="radio" name="np-tipo" value="Digital"> Digital</label></div><h4 style="margin:14px 0 8px">Peso y dimensiones</h4><div class="grid4"><div><label>Peso (kg)</label><input id="np-peso" type="number" placeholder="0"></div><div><label>Profundidad (cm)</label><input id="np-prof" type="number" placeholder="0"></div><div><label>Ancho (cm)</label><input id="np-ancho" type="number" placeholder="0"></div><div><label>Alto (cm)</label><input id="np-alto" type="number" placeholder="0"></div></div></div><div class="card"><div class="flex-between"><div><h3>Variantes</h3></div><button class="btn2" onclick="agregarVariante()">⊕ Agregar</button></div><div id="lista-variantes" style="margin-top:12px"></div><input id="np-variante-input" placeholder="Ej: 100ml, 50ml" style="margin-top:8px"></div><div class="card"><div class="flex-between"><div><h3>Inventario</h3></div><div class="row"><button type="button" class="pill-blue active" id="btn-infinito" onclick="setInventario('Infinito')">Infinito</button><button type="button" class="pill-blue" id="btn-limitado" onclick="setInventario('Limitado')">Limitado</button></div></div><label style="margin-top:12px">Cantidad</label><input id="np-stock" placeholder="∞" value="∞"><p id="txt-inventario" style="font-size:13px;color:#666;margin-top:6px">Stock infinito</p></div><div class="card"><h3>Categorías</h3><input id="np-categoria" placeholder="Ej: Mujeres / Hombres" style="margin-top:8px"></div><div class="card"><h3>Destacado</h3><div class="row" style="margin-top:10px"><button type="button" class="pill" onclick="this.classList.toggle('active')">⭐ Inicio</button><button type="button" class="pill" onclick="this.classList.toggle('active')">🔥 Ofertas</button><button type="button" class="pill" onclick="this.classList.toggle('active')">🏆 Más vendidos</button></div></div><div class="card"><h3>SEO</h3><br><label>Título SEO</label><input id="np-seo"><br><label>Descripción SEO</label><textarea id="np-seo-desc" rows="2"></textarea></div><div class="row" style="margin-bottom:20px"><button class="btn2" onclick="go('productos')">Cancelar</button><button class="btn-blue" onclick="guardarProductoCompleto()">Guardar producto</button></div></section>
+        <section id="page-inventario" style="display:none"><div class="top"><h1>Inventario</h1></div><div class="card"><table><thead><tr><th>PRODUCTO</th><th>STOCK</th><th>TIPO</th></tr></thead><tbody id="tbody-inventario"></tbody></table><div id="empty-inventario" class="empty"><b>Sin inventario</b></div></div></section>
+        <section id="page-categorias" style="display:none"><div class="top"><h1>Categorías</h1><button class="btn" onclick="openModal('modal-categoria')">+ Agregar</button></div><div class="card"><div id="lista-categorias"></div><div id="empty-categorias" class="empty"><b>Sin categorías</b></div></div></section>
+        <section id="page-clientes" style="display:none"><div class="top"><h1>Clientes</h1><button class="btn" onclick="openModal('modal-cliente')">+ Agregar</button></div><div class="card"><table><thead><tr><th>NOMBRE</th><th>EMAIL</th><th>TELÉFONO</th></tr></thead><tbody id="tbody-clientes"></tbody></table><div id="empty-clientes" class="empty"><b>Sin clientes</b></div></div></section>
+        <section id="page-marketing" style="display:none"><div class="top"><h1>Marketing</h1></div><div class="card empty"><b>Sin campañas</b></div></section>
+        <section id="page-config" style="display:none"><div class="top"><h1>⚙️ Configuración</h1></div><div class="card"><button class="btn2" onclick="go('config-pagos')">Métodos de pago</button> <button class="btn2" onclick="go('config-envios')">Medios de envío</button> <button class="btn2" onclick="go('config-centros')">Centros</button> <button class="btn2" onclick="go('config-contacto')">Contacto</button> <button class="btn2" onclick="go('config-whatsapp')">WhatsApp</button> <button class="btn2" onclick="go('config-emails')">E-mails</button> <button class="btn2" onclick="go('config-checkout')">Checkout</button> <button class="btn2" onclick="go('config-mensaje')">Mensaje</button> <button class="btn2" onclick="go('config-dominios')">Dominios</button></div></section>
+        <section id="page-config-pagos" style="display:none"><div class="top"><h1>Métodos de pago</h1></div><div class="card"><div class="flex-between"><div><b>Mercado Pago</b></div><span class="badge">Activado</span></div></div></section>
+        <section id="page-config-envios" style="display:none"><div class="top"><h1>Medios de envío</h1><button class="btn" onclick="openModal('modal-envio')">+ Agregar envío</button></div><div class="card"><div id="lista-envios"></div><div id="empty-envios" class="empty"><b>Sin envíos</b></div></div></section>
+        <section id="page-config-centros" style="display:none"><div class="top"><h1>Centros de distribución</h1><button class="btn" onclick="openModal('modal-centro')">+ Agregar</button></div><div class="card"><div id="lista-centros"></div><div id="empty-centros" class="empty"><b>Sin centros</b></div></div></section>
+        <section id="page-config-contacto" style="display:none"><div class="top"><h1>Información de contacto</h1></div><div class="card grid2"><div><label>E-mail</label><input id="cfg-email" value="gtrazime95@gmail.com"></div><div><label>Teléfono</label><input id="cfg-tel" value="+56927704088"></div><div><label>Dirección</label><input id="cfg-dir" value="SANTIAGO, AV RECOLETA"></div><div><label>Texto</label><input id="cfg-texto"></div></div><button class="btn" onclick="guardarContacto()">Guardar</button></section>
+        <section id="page-config-whatsapp" style="display:none"><div class="top"><h1>Botón de WhatsApp</h1></div><div class="card"><label>Número</label><input id="cfg-wsp" value="+56927704088"><br><label>Mensaje</label><input id="cfg-wsp-msg" value="Hola TRAZ, quiero consultar por un perfume..."><br><button class="btn-green" onclick="guardarWsp()">💚 Guardar WhatsApp</button><p id="wsp-ok" style="margin-top:10px;color:green;font-weight:700"></p></div></section>
+        <section id="page-config-emails" style="display:none"><div class="top"><h1>E-mails automáticos</h1></div><div class="card"><div class="flex-between"><div><b>Confirmación de compra</b></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div></section>
+        <section id="page-config-checkout" style="display:none"><div class="top"><h1>Opciones del checkout</h1></div><div class="card"><div class="flex-between"><div><b>Usar colores de tu diseño</b></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div></div></section>
+        <section id="page-config-mensaje" style="display:none"><div class="top"><h1>Mensaje para clientes</h1></div><div class="card"><textarea id="cfg-mensaje" rows="4"></textarea><br><button class="btn" onclick="guardarMensaje()">Guardar</button><p id="mensaje-ok" style="margin-top:10px;color:green;font-weight:700"></p></div></section>
+        <section id="page-config-usuarios" style="display:none"><div class="top"><h1>Usuarios</h1><button class="btn" onclick="openModal('modal-usuario')">+ Invitar</button></div><div class="card"><div id="lista-usuarios"></div><div id="empty-usuarios" class="empty"><b>Solo tú</b></div></div></section>
+        <section id="page-config-dominios" style="display:none"><div class="top"><h1>Dominios</h1></div><div class="card empty"><b>Sin dominio</b><br><br><input id="input-dominio" placeholder="www.tudominio.cl" style="max-width:360px"><br><br><button class="btn" onclick="conectarDominio()">Conectar</button><p id="dominio-ok" style="margin-top:10px;color:green;font-weight:700"></p></div></section>
+        <section id="page-config-codigos" style="display:none"><div class="top"><h1>Códigos externos</h1></div><div class="card"><textarea rows="4" placeholder="Pixel / Analytics"></textarea><br><button class="btn" onclick="alert('Guardado ✅')">Guardar</button></div></section>
+        <section id="page-config-idiomas" style="display:none"><div class="top"><h1>Idiomas y monedas</h1></div><div class="card grid2"><div><label>Idioma</label><select><option>Español - Chile</option></select></div><div><label>Moneda</label><select><option>CLP</option></select></div></div></section>
+        <section id="page-config-301" style="display:none"><div class="top"><h1>Redireccionamientos 301</h1><button class="btn" onclick="openModal('modal-301')">+ Agregar</button></div><div class="card"><div id="lista-301"></div><div id="empty-301" class="empty"><b>Sin redirecciones</b></div></div></section>
+        <section id="page-config-campos" style="display:none"><div class="top"><h1>Campos personalizados</h1><button class="btn" onclick="openModal('modal-campo')">+ Agregar</button></div><div class="card"><div id="lista-campos"></div><div id="empty-campos" class="empty"><b>Sin campos</b></div></div></section>
+      </main></div></div></div>
 
-        <section>
-            <h2>💻 Proyectos Destacados</h2>
-            <div class="card">
-                <h3>Proyecto 1: Sistema de Gestión</h3>
-                <p>Breve descripción de lo que hace tu proyecto de la universidad o personal y qué problema resuelve.</p>
-                <a href="https://github.com" target="_blank">Ver código en GitHub →</a>
-            </div>
-        </section>
-
-        <footer>
-            <p>Contacto: <a href="https://github.com">GitHub</a></p>
-        </footer>
+<!-- TIENDA PUBLICA - SIN ADMIN -->
+<div id="view-tienda">
+  <div class="store-wrap">
+    <div class="store-header">
+      <div class="header-top">
+        <div class="store-logo" onclick="clickLogo()">TRAZA<span>PERFUMES</span></div>
+        <div class="search-box"><input id="buscar-tienda" placeholder="¿Qué estás buscando?" oninput="renderTienda()"><button>🔍</button></div>
+        <div class="header-icons"><div><b>?</b>Ayuda</div><div><b>👤</b>Mi cuenta</div><div onclick="verCarrito()"><b>🛒 <span id="cart-count">0</span></b>Mi carrito</div></div>
+      </div>
+      <div class="store-nav"><span onclick="filtrarTienda('todos')">Inicio</span><span onclick="filtrarTienda('todos')">Productos ▾</span><span onclick="filtrarTienda('Mujer')">Mujeres</span><span onclick="filtrarTienda('Hombre')">Hombres</span><span onclick="irContacto()">Contacto</span><span onclick="irDevolucion()">Política de Devolución</span></div>
     </div>
+    <div class="hero"><div class="hero-banner"><h1>¡Hola! Bienvenidos a Traza Perfumes.</h1><p>COMO COMPRAR EN TRAZA PERFUMES - Originales • Duraderos • Envíos a todo Chile</p><button class="btn-ver" onclick="document.getElementById('seccion-prods').scrollIntoView({behavior:'smooth'})">Ver Perfumes</button><p id="mensaje-tienda" style="color:#fff;font-weight:700;margin-top:10px"></p><p id="live-badge" style="font-size:11px;background:#111;color:#fff;padding:6px 12px;border-radius:20px;margin-top:10px">● EN VIVO - Se actualiza solo</p></div></div>
+    <div class="shop-section" id="seccion-prods"><h2>Nuestra Tienda</h2><p>Toca el perfume para ver COMPRAR y VER - <span id="total-prods">0</span> perfumes originales</p><div class="prod-grid" id="grid-tienda"></div><div id="empty-tienda" class="empty"><div style="font-size:60px">🧴</div><br><b style="font-size:18px">Cargando perfumes...</b><p style="margin-top:8px">Si es la primera vez, agrega productos en el Admin.</p></div></div>
+    <div class="newsletter"><h2>Recibe todas las ofertas</h2><p>¿Quieres recibir nuestras ofertas? ¡Regístrate ya mismo y comienza a disfrutarlas!</p><div class="news-form"><input id="input-oferta" placeholder="Correo electrónico"><button onclick="suscribir()">→</button></div><p id="oferta-ok" style="color:#25D366;font-weight:700"></p></div>
+    <div class="footer-benefits">
+      <div class="benefit"><div class="ico">🛵</div><div><b>Envíos a toda región Metropolitana</b><p>Despachamos tu pedido en 24 horas con Blue express o motomensajería</p></div></div>
+      <div class="benefit"><div class="ico">💳</div><div><b>Medios de pago</b><p>Paga con tarjetas de crédito, débito (Webpay) o transferencia bancaria</p></div></div>
+      <div class="benefit"><div class="ico">🛡️</div><div><b>Compra seguro</b><p>Tus datos personales y de pago están completamente protegidos</p></div></div>
+      <div class="benefit"><div class="ico">↩️</div><div><b>Cambios garantizados</b><p>Hacemos cambios de productos cerrados y en su empaque original</p></div></div>
+    </div>
+    <div class="footer-main">
+      <div><h3>Categorías</h3><a onclick="filtrarTienda('todos')">Inicio</a><a onclick="filtrarTienda('todos')">Productos</a><a onclick="irContacto()">Contacto</a><a onclick="irDevolucion()">Política de Devolución</a><a>COMO COMPRAR EN TRAZA PERFUMES</a></div>
+      <div class="footer-contact" id="seccion-contacto"><h3>Contáctanos</h3><p>📞 56927704088</p><p>📱 +56927704088</p><p>✉️ gtrazime95@gmail.com</p><p>📍 SANTIAGO, AV RECOLETA</p><p style="color:#888">Instagram: @traz.perfumes | @traza_arabe_perfumes</p></div>
+    </div>
+    <div id="seccion-devolucion" style="max-width:1200px;margin:0 auto;padding:0 20px 20px;background:#f5f1e8"><h3 style="font-size:14px">Política de Devolución</h3><p style="font-size:12px;color:#666;margin-top:6px">Si tu perfume llega sellado y no te gustó, tienes 7 días para cambio. El producto debe estar sin abrir, con su caja y sello original. Escríbenos por WhatsApp para coordinar.</p></div>
+    <div class="footer-bottom">TRAZA PERFUMES - Santiago, Chile - trazaperfumes.cl</div>
+  </div>
+  <a id="btn-wsp-tienda" class="wsp-float" href="https://wa.me/56927704088?text=Hola%20TRAZ%2C%20quiero%20consultar%20por%20un%20perfume" target="_blank">WhatsApp 💬</a>
+  <div class="cart-float" onclick="verCarrito()">🛒 Carrito - <span id="cart-total">$0</span></div>
+</div>
+
+<div class="modal" id="modal-venta"><div class="modal-box"><h3>+ Orden</h3><br><input id="v-cliente" placeholder="Cliente"><br><input id="v-total" type="number" placeholder="Total"><br><select id="v-estado"><option>Pendiente</option><option>Pagado</option><option>Enviado</option></select><br><div class="row"><button class="btn" onclick="addVenta()">Guardar</button><button class="btn2" onclick="closeModal('modal-venta')">Cancelar</button></div></div></div>
+<div class="modal" id="modal-cliente"><div class="modal-box"><h3>+ Cliente</h3><br><input id="c-nombre" placeholder="Nombre"><br><input id="c-email" placeholder="Email"><br><input id="c-tel" placeholder="Teléfono"><br><div class="row"><button class="btn" onclick="addCliente()">Guardar</button><button class="btn2" onclick="closeModal('modal-cliente')">Cancelar</button></div></div></div>
+<div class="modal" id="modal-categoria"><div class="modal-box"><h3>+ Categoría</h3><br><input id="cat-nombre" placeholder="Ej: Perfumes Árabes"><br><br><button class="btn" onclick="addCategoria()">Guardar</button> <button class="btn2" onclick="closeModal('modal-categoria')">Cancelar</button></div></div>
+<div class="modal" id="modal-envio"><div class="modal-box"><h3>+ Envío</h3><br><input id="e-nombre" placeholder="Nombre"><br><input id="e-precio" type="number" placeholder="Precio"><br><input id="e-dias" placeholder="3 a 7 días"><br><div class="row"><button class="btn" onclick="addEnvio()">Guardar</button><button class="btn2" onclick="closeModal('modal-envio')">Cancelar</button></div></div></div>
+<div class="modal" id="modal-centro"><div class="modal-box"><h3>+ Centro</h3><br><input id="centro-nombre" placeholder="Bodega Santiago"><br><br><button class="btn" onclick="addCentro()">Guardar</button> <button class="btn2" onclick="closeModal('modal-centro')">Cancelar</button></div></div>
+<div class="modal" id="modal-usuario"><div class="modal-box"><h3>+ Usuario</h3><br><input id="usu-email" placeholder="email@ejemplo.com"><br><br><button class="btn" onclick="addUsuario()">Invitar</button> <button class="btn2" onclick="closeModal('modal-usuario')">Cancelar</button></div></div>
+<div class="modal" id="modal-301"><div class="modal-box"><h3>+ Redirección</h3><br><input id="r301-desde" placeholder="/viejo"><br><input id="r301-hacia" placeholder="/nuevo"><br><div class="row"><button class="btn" onclick="add301()">Guardar</button><button class="btn2" onclick="closeModal('modal-301')">Cancelar</button></div></div></div>
+<div class="modal" id="modal-campo"><div class="modal-box"><h3>+ Campo</h3><br><input id="campo-nombre" placeholder="Ej: ¿Para quién es?"><br><br><button class="btn" onclick="addCampo()">Guardar</button> <button class="btn2" onclick="closeModal('modal-campo')">Cancelar</button></div></div>
+<div class="modal" id="modal-ver"><div class="modal-box"><div id="ver-contenido"></div></div></div>
+
+<script>
+  // ============ 🔥 PEGA AQUI TU CONFIG DE FIREBASE ============
+  const firebaseConfig = {
+    apiKey: "AIzaSyBus8ENZ8PNg_XyIkRbIhScfjFq_ih46Ho",
+    authDomain: "traza-oficial.firebaseapp.com",
+    projectId: "traza-oficial",
+    storageBucket: "traza-oficial.firebasestorage.app",
+    messagingSenderId: "227005369880",
+    appId: "1:227005369880:web:0156732f69cec0e5777d6d",
+    measurementId: "G-KGYF09086Q"
+  };
+  // ============================================================
+  let db=null; let firebaseOK=false;
+  try{
+    firebase.initializeApp(firebaseConfig);
+    db=firebase.firestore();
+    firebase.auth().signInAnonymously().catch(()=>{});
+    firebaseOK=true;
+  }catch(e){ console.log("Firebase no configurado aun, usando modo local",e); }
+
+  let ventas=JSON.parse(localStorage.getItem('traz_ventas')||'[]');
+  let productos=JSON.parse(localStorage.getItem('traz_productos')||'[]');
+  let clientes=JSON.parse(localStorage.getItem('traz_clientes')||'[]');
+  let categorias=JSON.parse(localStorage.getItem('traz_categorias')||'[]');
+  let envios=JSON.parse(localStorage.getItem('traz_envios')||'[]');
+  let centros=JSON.parse(localStorage.getItem('traz_centros')||'[]');
+  let usuarios=JSON.parse(localStorage.getItem('traz_usuarios')||'[]');
+  let redir=JSON.parse(localStorage.getItem('traz_301')||'[]');
+  let campos=JSON.parse(localStorage.getItem('traz_campos')||'[]');
+  let carrito=JSON.parse(localStorage.getItem('traz_carrito')||'[]');
+  let configTienda=JSON.parse(localStorage.getItem('traz_config_tienda')||'{"wsp":"+56927704088","mensaje":""}');
+  let invTipo='Infinito'; let fotoTemp=''; let filtroActual='todos'; let clicksLogo=0;
+
+  function showStore(){document.getElementById('view-admin').style.display='none';document.getElementById('view-tienda').style.display='block';renderTienda();window.scrollTo(0,0)}
+  function showAdmin(){document.getElementById('view-tienda').style.display='none';document.getElementById('view-admin').style.display='block';render();window.scrollTo(0,0)}
+  function clickLogo(){clicksLogo++; if(clicksLogo>=3){clicksLogo=0; showAdmin();} setTimeout(()=>clicksLogo=0,1200);}
+  function irContacto(){document.getElementById('seccion-contacto').scrollIntoView({behavior:'smooth'})}
+  function irDevolucion(){document.getElementById('seccion-devolucion').scrollIntoView({behavior:'smooth'})}
+  function suscribir(){let e=document.getElementById('input-oferta').value;if(!e||!e.includes('@'))return alert('Pon tu correo');if(firebaseOK){db.collection('suscriptores').add({email:e,fecha:new Date()})}document.getElementById('oferta-ok').innerText='¡Listo! Te vas a enterar de todas las ofertas ✅';document.getElementById('input-oferta').value='';}
+  function go(page){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById('page-'+page).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('nav button[data-page="'+page+'"]').forEach(b=>b.classList.add('active'));window.scrollTo(0,0)}
+  document.querySelectorAll('nav button[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
+  function openModal(id){document.getElementById(id).classList.add('open')}
+  function closeModal(id){document.getElementById(id).classList.remove('open')}
+  function fmt(c){document.execCommand(c)}
+  function setInventario(t){invTipo=t;document.getElementById('btn-infinito').classList.toggle('active',t==='Infinito');document.getElementById('btn-limitado').classList.toggle('active',t==='Limitado');document.getElementById('np-stock').placeholder=t==='Infinito'?'∞':'Ej: 10';document.getElementById('txt-inventario').innerText=t==='Infinito'?'Stock infinito':'Stock limitado';if(t==='Infinito')document.getElementById('np-stock').value='∞';else document.getElementById('np-stock').value='';}
+  function comprimirImagen(file, cb){
+    let r=new FileReader();
+    r.onload=function(ev){
+      let img=new Image();
+      img.onload=function(){
+        let canvas=document.createElement('canvas');
+        let max=800; let w=img.width, h=img.height;
+        if(w>max){h=h*max/w; w=max;}
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        cb(canvas.toDataURL('image/jpeg',0.75));
+      };
+      img.src=ev.target.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function previewFoto(e){let f=e.target.files[0];if(!f)return;comprimirImagen(f,(url)=>{fotoTemp=url;document.getElementById('preview-foto').innerHTML='<img src="'+fotoTemp+'" style="width:120px;height:120px;object-fit:cover;border-radius:12px">';});}
+  function agregarVariante(){let v=document.getElementById('np-variante-input').value;if(!v)return alert('Escribe variante');let d=document.createElement('div');d.style.cssText='padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:8px';d.innerHTML='🎨 '+v+' <button onclick="this.parentElement.remove()" style="float:right;border:0;background:none;cursor:pointer">✕</button>';document.getElementById('lista-variantes').appendChild(d);document.getElementById('np-variante-input').value='';}
+
+  // ===== GUARDAR EN FIREBASE - LO VEN TODOS =====
+  async function guardarProductoCompleto(){
+    let n=document.getElementById('np-nombre').value.trim();
+    let precio=document.getElementById('np-precio').value;
+    if(!n)return alert('Pon nombre'); if(!precio)return alert('Pon precio');
+    let foto=document.getElementById('np-foto-url').value||fotoTemp||'';
+    let prod={n:n,desc:document.getElementById('np-desc').value,precio:precio,promo:document.getElementById('np-promo').value,stock:document.getElementById('np-stock').value||'∞',inv:invTipo,categoria:document.getElementById('np-categoria').value,foto:foto,variantes:document.getElementById('np-variante-input').value,tipo:document.querySelector('input[name="np-tipo"]:checked').value,peso:document.getElementById('np-peso').value,visible:document.getElementById('np-visible').classList.contains('on'),seo:document.getElementById('np-seo').value,created:Date.now()};
+    if(firebaseOK){
+      try{ await db.collection('productos').add(prod); }catch(e){ alert('Error Firebase: '+e.message+' - Revisa las reglas de Firestore en modo prueba'); return; }
+    } else {
+      productos.unshift({...prod,id:'local-'+Date.now()}); localStorage.setItem('traz_productos',JSON.stringify(productos)); render(); renderTienda();
+    }
+    ['np-nombre','np-desc','np-precio','np-promo','np-stock','np-categoria','np-variante-input','np-foto-url','np-seo','np-seo-desc'].forEach(id=>document.getElementById(id).value='');document.getElementById('preview-foto').innerHTML='';fotoTemp='';
+    alert('Guardado ✅ y publicado para TODOS: '+n); go('productos');
+  }
+  async function duplicarProducto(id){
+    let p=productos.find(x=>x.id===id); if(!p)return;
+    let c={...p}; delete c.id; c.n=c.n+' - Copia'; c.created=Date.now();
+    if(firebaseOK){ await db.collection('productos').add(c); } else { productos.unshift({...c,id:'local-'+Date.now()}); localStorage.setItem('traz_productos',JSON.stringify(productos)); render(); renderTienda(); }
+  }
+  async function borrarProducto(id){
+    let p=productos.find(x=>x.id===id); if(!p)return;
+    if(!confirm('¿Eliminar '+p.n+'?'))return;
+    if(firebaseOK){ await db.collection('productos').doc(id).delete(); } else { productos=productos.filter(x=>x.id!==id); localStorage.setItem('traz_productos',JSON.stringify(productos)); render(); renderTienda(); }
+  }
+  function compartirProducto(id){let p=productos.find(x=>x.id===id);let txt='Mira en TRAZ: '+p.n+' - $'+p.precio;if(navigator.share){navigator.share({text:txt})}else{prompt('Copia:',txt)}}
+  function addVenta(){let c=document.getElementById('v-cliente').value;let t=document.getElementById('v-total').value;if(!c||!t)return;ventas.unshift({n:'#'+(100+ventas.length+1),cliente:c,fecha:new Date().toLocaleDateString('es-CL'),total:t,estado:document.getElementById('v-estado').value});localStorage.setItem('traz_ventas',JSON.stringify(ventas));closeModal('modal-venta');render()}
+  function addCliente(){let n=document.getElementById('c-nombre').value;if(!n)return;clientes.unshift({n:n,email:document.getElementById('c-email').value,tel:document.getElementById('c-tel').value});localStorage.setItem('traz_clientes',JSON.stringify(clientes));closeModal('modal-cliente');render()}
+  function addCategoria(){let n=document.getElementById('cat-nombre').value;if(!n)return;categorias.push(n);localStorage.setItem('traz_categorias',JSON.stringify(categorias));closeModal('modal-categoria');render()}
+  function addEnvio(){let n=document.getElementById('e-nombre').value;if(!n)return;envios.push({n:n,precio:document.getElementById('e-precio').value,dias:document.getElementById('e-dias').value});localStorage.setItem('traz_envios',JSON.stringify(envios));closeModal('modal-envio');render()}
+  function addCentro(){let n=document.getElementById('centro-nombre').value;if(!n)return;centros.push(n);localStorage.setItem('traz_centros',JSON.stringify(centros));closeModal('modal-centro');render()}
+  function addUsuario(){let e=document.getElementById('usu-email').value;if(!e)return;usuarios.push(e);localStorage.setItem('traz_usuarios',JSON.stringify(usuarios));closeModal('modal-usuario');render()}
+  function add301(){let d=document.getElementById('r301-desde').value;let h=document.getElementById('r301-hacia').value;if(!d||!h)return;redir.push({d:d,h:h});localStorage.setItem('traz_301',JSON.stringify(redir));closeModal('modal-301');render()}
+  function addCampo(){let n=document.getElementById('campo-nombre').value;if(!n)return;campos.push(n);localStorage.setItem('traz_campos',JSON.stringify(campos));closeModal('modal-campo');render()}
+  async function guardarContacto(){let data={email:document.getElementById('cfg-email').value,tel:document.getElementById('cfg-tel').value,dir:document.getElementById('cfg-dir').value};if(firebaseOK){await db.collection('config').doc('tienda').set({contacto:data},{merge:true});}alert('Guardado ✅ para todos');renderTienda()}
+  async function guardarWsp(){let data={num:document.getElementById('cfg-wsp').value,msg:document.getElementById('cfg-wsp-msg').value};if(firebaseOK){await db.collection('config').doc('tienda').set({wsp:data},{merge:true});}document.getElementById('wsp-ok').innerText='WhatsApp guardado ✅ para todos';renderTienda()}
+  async function guardarMensaje(){let m=document.getElementById('cfg-mensaje').value;if(firebaseOK){await db.collection('config').doc('tienda').set({mensaje:m},{merge:true});}document.getElementById('mensaje-ok').innerText='Guardado ✅';renderTienda()}
+  function conectarDominio(){let d=document.getElementById('input-dominio').value;if(!d)return alert('Escribe dominio');localStorage.setItem('traz_dominio',d);document.getElementById('dominio-ok').innerText='Dominio conectado: '+d+' ✅'}
+  function filtrarTienda(cat){filtroActual=cat;renderTienda();document.getElementById('seccion-prods').scrollIntoView({behavior:'smooth'})}
+  function verProducto(id){let p=productos.find(x=>x.id===id);if(!p)return;let img=p.foto?'<img src="'+p.foto+'" style="width:100%;height:220px;object-fit:cover;border-radius:12px">':'<div style="font-size:80px;text-align:center">🧴</div>';let precio=p.promo&&Number(p.promo)>0?'<b style="font-size:20px">$'+Number(p.promo).toLocaleString('es-CL')+'</b> <s style="color:#999">$'+Number(p.precio).toLocaleString('es-CL')+'</s>':'<b style="font-size:20px">$'+Number(p.precio||0).toLocaleString('es-CL')+'</b>';document.getElementById('ver-contenido').innerHTML=img+'<h2 style="margin-top:12px">'+p.n+'</h2><p style="color:#666;font-size:13px;margin:8px 0">'+(p.desc||'Perfume árabe original - Larga duración')+'</p>'+precio+'<p style="font-size:13px;color:#888;margin:8px 0">Categoría: '+(p.categoria||'Perfumes Árabes')+' • Stock: '+(p.stock||'∞')+'</p><div class="row"><button class="btn" style="flex:1" onclick="agregarCarrito(\''+id+'\');closeModal(\'modal-ver\')">COMPRAR 🛒</button><button class="btn2" onclick="closeModal(\'modal-ver\')">Cerrar</button></div>';openModal('modal-ver')}
+
+  function render(){let bus=(document.getElementById('buscar-prod').value||'').toLowerCase();let orden=document.getElementById('orden-prod').value;let lista=[...productos].filter(p=>p.n.toLowerCase().includes(bus));if(orden==='precio-mayor')lista.sort((a,b)=>b.precio-a.precio);if(orden==='precio-menor')lista.sort((a,b)=>a.precio-b.precio);document.getElementById('count-prod').innerText=productos.length;document.getElementById('tbody-productos').innerHTML=lista.map(p=>{let thumb=p.foto?'<img src="'+p.foto+'">':'🧴';let precioFinal=p.promo&&Number(p.promo)>0?'<b>$'+Number(p.promo).toLocaleString('es-CL')+'</b> <s style="color:#999;font-size:12px">$'+Number(p.precio).toLocaleString('es-CL')+'</s>':'<b>$'+Number(p.precio||0).toLocaleString('es-CL')+'</b>';return '<tr><td><input type="checkbox"></td><td><div style="display:flex;gap:10px;align-items:center"><div class="prod-thumb">'+thumb+'</div><div><b>'+p.n+'</b><div style="font-size:12px;color:#888">'+(p.categoria||'Sin categoría')+'</div></div></div></td><td>'+(p.variantes||'—')+'</td><td>'+precioFinal+'</td><td><div style="display:flex;gap:6px"><button class="icon-btn" onclick="compartirProducto(\''+p.id+'\')">↗</button><button class="icon-btn" onclick="duplicarProducto(\''+p.id+'\')">⧉</button><button class="icon-btn" onclick="borrarProducto(\''+p.id+'\')">🗑️</button></div></td></tr>'}).join('');document.getElementById('empty-productos').style.display=lista.length?'none':'block';document.getElementById('tbody-ventas').innerHTML=ventas.map(v=>'<tr><td>'+v.n+'</td><td>'+v.cliente+'</td><td>'+v.fecha+'</td><td>$'+v.total+'</td><td><span class="badge">'+v.estado+'</span></td></tr>').join('');document.getElementById('empty-ventas').style.display=ventas.length?'none':'block';document.getElementById('tbody-clientes').innerHTML=clientes.map(c=>'<tr><td>'+c.n+'</td><td>'+(c.email||'')+'</td><td>'+(c.tel||'')+'</td></tr>').join('');document.getElementById('empty-clientes').style.display=clientes.length?'none':'block';document.getElementById('tbody-inventario').innerHTML=productos.map(p=>'<tr><td>'+p.n+'</td><td>'+(p.stock||'∞')+'</td><td>'+(p.inv||'Infinito')+'</td></tr>').join('');document.getElementById('empty-inventario').style.display=productos.length?'none':'block';document.getElementById('lista-categorias').innerHTML=categorias.map(c=>'<div style="padding:10px;border-bottom:1px solid #eee">📁 '+c+'</div>').join('');document.getElementById('empty-categorias').style.display=categorias.length?'none':'block';document.getElementById('lista-envios').innerHTML=envios.map(e=>'<div style="padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:8px"><b>'+e.n+'</b> - $'+e.precio+'</div>').join('');document.getElementById('empty-envios').style.display=envios.length?'none':'block';document.getElementById('lista-centros').innerHTML=centros.map(c=>'<div style="padding:10px;border-bottom:1px solid #eee">📍 '+c+'</div>').join('');document.getElementById('empty-centros').style.display=centros.length?'none':'block';document.getElementById('lista-usuarios').innerHTML=usuarios.map(u=>'<div style="padding:10px;border-bottom:1px solid #eee">👤 '+u+'</div>').join('');document.getElementById('empty-usuarios').style.display=usuarios.length?'none':'block';document.getElementById('lista-301').innerHTML=redir.map(r=>'<div style="padding:10px;border-bottom:1px solid #eee">'+r.d+' → '+r.h+'</div>').join('');document.getElementById('empty-301').style.display=redir.length?'none':'block';document.getElementById('lista-campos').innerHTML=campos.map(c=>'<div style="padding:10px;border-bottom:1px solid #eee">✏️ '+c+'</div>').join('');document.getElementById('empty-campos').style.display=campos.length?'none':'block';}
+
+  function renderTienda(){
+    let wspNum=configTienda.wsp||'+56927704088';
+    let btnWsp=document.getElementById('btn-wsp-tienda');
+    btnWsp.href='https://wa.me/'+wspNum.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(configTienda.msg||'Hola TRAZ');
+    let msg=configTienda.mensaje||'';document.getElementById('mensaje-tienda').innerText=msg;
+    let bus=(document.getElementById('buscar-tienda').value||'').toLowerCase();
+    let filtrados=productos.filter(p=>p.n.toLowerCase().includes(bus) && p.visible!==false);
+    if(filtroActual==='Ofertas') filtrados=filtrados.filter(p=>p.promo && Number(p.promo)>0);
+    else if(filtroActual==='Mujer' || filtroActual==='Hombre') filtrados=filtrados.filter(p=>((p.categoria||'')+' '+(p.n||'')).toLowerCase().includes(filtroActual.toLowerCase()));
+    document.getElementById('total-prods').innerText=filtrados.length;
+    document.getElementById('empty-tienda').style.display=filtrados.length?'none':'block';
+    document.getElementById('grid-tienda').innerHTML=filtrados.map(p=>{let img=p.foto?'<img src="'+p.foto+'">':'🧴';let tieneOferta=p.promo&&Number(p.promo)>0;let precio=tieneOferta?'<div class="price">$'+Number(p.promo).toLocaleString('es-CL')+' <span class="old">$'+Number(p.precio).toLocaleString('es-CL')+'</span></div>':'<div class="price">$'+Number(p.precio||0).toLocaleString('es-CL')+'</div>';let tag=tieneOferta?'<span class="tag tag-red">OFERTA</span>':'<span class="tag">ORIGINAL</span>';return '<div class="pcard" onclick="verProducto(\''+p.id+'\')"><div class="pcard-img">'+tag+img+'</div><div class="pcard-body"><div style="font-size:11px;color:#c9a24b;font-weight:800">'+(p.categoria||'PERFUME ÁRABE')+'</div><h3 style="margin:6px 0 4px;font-size:15px">'+p.n+'</h3>'+precio+'<div class="row"><button class="btn" style="flex:1;padding:9px" onclick="event.stopPropagation();agregarCarrito(\''+p.id+'\')">COMPRAR</button><button class="btn2" onclick="event.stopPropagation();verProducto(\''+p.id+'\')">VER</button></div></div></div>'}).join('');
+    let total=carrito.reduce((a,b)=>a+Number(b.promo&&Number(b.promo)>0?b.promo:b.precio||0),0);
+    document.getElementById('cart-count').innerText=carrito.length;
+    document.getElementById('cart-total').innerText='$'+total.toLocaleString('es-CL');
+  }
+  function agregarCarrito(id){let p=productos.find(x=>x.id===id);if(!p)return;carrito.push(p);localStorage.setItem('traz_carrito',JSON.stringify(carrito));renderTienda();alert('Agregado ✅ '+p.n)}
+  async function verCarrito(){
+    if(!carrito.length)return alert('Carrito vacío');
+    let lista=carrito.map(c=>'• '+c.n+' - $'+Number(c.promo&&Number(c.promo)>0?c.promo:c.precio).toLocaleString('es-CL')).join('\n');
+    let total=carrito.reduce((a,b)=>a+Number(b.promo&&Number(b.promo)>0?b.promo:b.precio||0),0);
+   if(confirm(lista+'\n\nTotal: $'+total.toLocaleString('es-CL')+'\n\n¿Enviar pedido por WhatsApp?')){
+      let msg='Hola TRAZ, quiero comprar:\n'+lista+'\n\nTotal: $'+total;
+      window.open('https://wa.me/56927704088?text='+encodeURIComponent(msg),'_blank');
+      if(firebaseOK){ await db.collection('pedidos').add({items:carrito,total:total,fecha:new Date(),estado:'Nuevo'}); }
+      carrito=[]; localStorage.setItem('traz_carrito',JSON.stringify(carrito)); renderTienda();
+    }
+  }
+
+  // ===== ESCUCHAR EN VIVO - CUANDO TU AGREGAS, A TODOS LES APARECE =====
+  if(firebaseOK && firebaseConfig.apiKey!=="PEGA_AQUI_TU_APIKEY"){
+    document.getElementById('sync-status').innerText='Conectado - En vivo para todos ✅';
+    db.collection('productos').orderBy('created','desc').onSnapshot((snap)=>{
+      productos=snap.docs.map(d=>({id:d.id,...d.data()}));
+      render(); renderTienda();
+    },(err)=>{ console.log(err); document.getElementById('sync-status').innerText='Error: Revisa reglas Firestore en modo prueba'; });
+    db.collection('config').doc('tienda').onSnapshot((doc)=>{
+      if(doc.exists){ let d=doc.data(); if(d.wsp) configTienda.wsp=d.wsp.num; if(d.wsp) configTienda.msg=d.wsp.msg; if(d.mensaje) configTienda.mensaje=d.mensaje; renderTienda(); }
+    });
+  } else {
+    document.getElementById('sync-status').innerText='Modo local - Pega tu config Firebase para que funcione para todos';
+    render(); renderTienda();
+  }
+  if(window.location.search.includes('admin')){showAdmin();} else {document.getElementById('view-tienda').style.display='block';}
+</script>
 </body>
 </html>
